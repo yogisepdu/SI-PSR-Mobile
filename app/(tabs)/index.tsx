@@ -1,40 +1,97 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
+import { useCallback, useEffect, useState } from "react";
 
-import { Pressable, ScrollView, Text, View } from "react-native";
+import {
+  ActivityIndicator,
+  Pressable,
+  RefreshControl,
+  ScrollView,
+  Text,
+  View,
+} from "react-native";
+
 import { Colors } from "../../src/constants/theme";
+import { dashboardService } from "../../src/services/dashboard.service";
 import { homeStyles as styles } from "../../src/styles/home.styles";
+
+import type { AuthUser } from "../../src/types/auth.types";
+import type { DashboardData } from "../../src/types/dashboard.types";
+
+const initialStatistics: DashboardData = {
+  farmerCount: 0,
+  landCount: 0,
+  pendingReviewCount: 0,
+  approvedCount: 0,
+};
 
 export default function HomeScreen() {
   const router = useRouter();
 
-  // Data sementara untuk keperluan desain.
-  // Nantinya akan diganti dengan data dari Laravel API.
-  const statistics = [
+  const [user, setUser] = useState<AuthUser | null>(null);
+  const [statistics, setStatistics] =
+    useState<DashboardData>(initialStatistics);
+
+  const [isLoading, setIsLoading] = useState(true);
+  const [isRefreshing, setIsRefreshing] = useState(false);
+  const [errorMessage, setErrorMessage] = useState("");
+
+  const loadDashboard = useCallback(async (refresh = false) => {
+    try {
+      if (refresh) {
+        setIsRefreshing(true);
+      } else {
+        setIsLoading(true);
+      }
+
+      setErrorMessage("");
+
+      const result = await dashboardService.getDashboard();
+
+      setUser(result.user);
+      setStatistics(result.statistics);
+    } catch (error: any) {
+      console.error("Dashboard error:", error.response?.data || error.message);
+
+      setErrorMessage(
+        error.response?.data?.message ||
+          "Tidak dapat mengambil data Beranda. Periksa koneksi internet Anda.",
+      );
+    } finally {
+      setIsLoading(false);
+      setIsRefreshing(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    loadDashboard();
+  }, [loadDashboard]);
+
+  const dashboardStatistics = [
     {
       title: "Petani Binaan",
-      value: "—",
+      value: statistics.farmerCount,
       icon: "people-outline" as const,
       color: Colors.primary,
       background: Colors.lightGreen,
     },
     {
       title: "Lahan Binaan",
-      value: "—",
+      value: statistics.landCount,
       icon: "map-outline" as const,
       color: "#2563EB",
       background: "#DBEAFE",
     },
     {
       title: "Menunggu Review",
-      value: "—",
+      value: statistics.pendingReviewCount,
       icon: "time-outline" as const,
       color: Colors.warning,
       background: "#FEF3C7",
     },
     {
       title: "Disetujui",
-      value: "—",
+      value: statistics.approvedCount,
       icon: "checkmark-circle-outline" as const,
       color: Colors.success,
       background: "#DCFCE7",
@@ -46,9 +103,16 @@ export default function HomeScreen() {
       <ScrollView
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.scrollContent}
+        refreshControl={
+          <RefreshControl
+            refreshing={isRefreshing}
+            onRefresh={() => loadDashboard(true)}
+            colors={[Colors.primary]}
+            tintColor={Colors.primary}
+          />
+        }
       >
         {/* HEADER */}
-
         <View style={styles.header}>
           <View style={styles.headerTop}>
             <View style={styles.greetingSection}>
@@ -58,7 +122,11 @@ export default function HomeScreen() {
 
               <View style={styles.greetingText}>
                 <Text style={styles.greetingLabel}>Selamat datang,</Text>
-                <Text style={styles.userName}>Petugas PSR</Text>
+
+                <Text style={styles.userName}>
+                  {user?.name || "Petugas PSR"}
+                </Text>
+
                 <Text style={styles.greetingDescription}>
                   Semangat menjalankan kegiatan hari ini.
                 </Text>
@@ -76,6 +144,7 @@ export default function HomeScreen() {
                 size={25}
                 color="#FFFFFF"
               />
+
               <View style={styles.notificationDot} />
             </Pressable>
           </View>
@@ -87,30 +156,80 @@ export default function HomeScreen() {
           <View style={styles.sectionHeader}>
             <View>
               <Text style={styles.sectionTitle}>Ringkasan Aktivitas</Text>
+
               <Text style={styles.sectionSubtitle}>
                 Informasi kegiatan penugasan Anda
               </Text>
             </View>
           </View>
 
-          <View style={styles.statisticsGrid}>
-            {statistics.map((item) => (
-              <View key={item.title} style={styles.statisticCard}>
-                <View
-                  style={[
-                    styles.statisticIcon,
-                    { backgroundColor: item.background },
-                  ]}
-                >
-                  <Ionicons name={item.icon} size={23} color={item.color} />
+          {isLoading ? (
+            <View style={styles.statisticsGrid}>
+              {dashboardStatistics.map((item) => (
+                <View key={item.title} style={styles.statisticCard}>
+                  <ActivityIndicator size="small" color={Colors.primary} />
+
+                  <Text style={styles.statisticTitle}>{item.title}</Text>
                 </View>
+              ))}
+            </View>
+          ) : (
+            <View style={styles.statisticsGrid}>
+              {dashboardStatistics.map((item) => (
+                <View key={item.title} style={styles.statisticCard}>
+                  <View
+                    style={[
+                      styles.statisticIcon,
+                      { backgroundColor: item.background },
+                    ]}
+                  >
+                    <Ionicons name={item.icon} size={23} color={item.color} />
+                  </View>
 
-                <Text style={styles.statisticValue}>{item.value}</Text>
+                  <Text style={styles.statisticValue}>{item.value}</Text>
 
-                <Text style={styles.statisticTitle}>{item.title}</Text>
+                  <Text style={styles.statisticTitle}>{item.title}</Text>
+                </View>
+              ))}
+            </View>
+          )}
+
+          {/* ERROR MESSAGE */}
+          {!!errorMessage && (
+            <View
+              style={{
+                backgroundColor: "#FEF2F2",
+                borderRadius: 12,
+                padding: 14,
+                marginTop: 14,
+                flexDirection: "row",
+                alignItems: "center",
+                gap: 10,
+              }}
+            >
+              <Ionicons
+                name="alert-circle-outline"
+                size={22}
+                color={Colors.danger}
+              />
+
+              <View style={{ flex: 1 }}>
+                <Text
+                  style={{
+                    fontSize: 13,
+                    color: Colors.danger,
+                    lineHeight: 19,
+                  }}
+                >
+                  {errorMessage}
+                </Text>
               </View>
-            ))}
-          </View>
+
+              <Pressable onPress={() => loadDashboard()}>
+                <Ionicons name="refresh" size={20} color={Colors.danger} />
+              </Pressable>
+            </View>
+          )}
 
           {/* QUICK ACTION */}
           <View style={styles.sectionHeader}>
@@ -134,6 +253,7 @@ export default function HomeScreen() {
 
             <View style={styles.quickActionText}>
               <Text style={styles.quickActionTitle}>Buat Laporan Kegiatan</Text>
+
               <Text style={styles.quickActionDescription}>
                 Catat aktivitas pelaksanaan program PSR.
               </Text>
@@ -150,6 +270,7 @@ export default function HomeScreen() {
           <View style={styles.sectionHeader}>
             <View>
               <Text style={styles.sectionTitle}>Aktivitas Terbaru</Text>
+
               <Text style={styles.sectionSubtitle}>
                 Riwayat laporan kegiatan Anda
               </Text>
@@ -169,10 +290,14 @@ export default function HomeScreen() {
               />
             </View>
 
-            <Text style={styles.emptyTitle}>Belum Ada Aktivitas</Text>
+            <Text style={styles.emptyTitle}>
+              {statistics.pendingReviewCount + statistics.approvedCount === 0
+                ? "Belum Ada Aktivitas"
+                : "Laporan Tersedia"}
+            </Text>
 
             <Text style={styles.emptyDescription}>
-              Laporan kegiatan yang Anda buat akan ditampilkan di sini.
+              Lihat riwayat laporan kegiatan Anda melalui menu Laporan.
             </Text>
           </View>
 

@@ -173,4 +173,98 @@ export const loginStyles = StyleSheet.create({
     color: Colors.textSecondary,
     marginTop: 28,
   },
+
+  // alert
+  overlay: {
+    flex: 1,
+    backgroundColor: "rgba(15, 23, 42, 0.55)",
+    justifyContent: "center",
+    alignItems: "center",
+    paddingHorizontal: 28,
+  },
+
+  card: {
+    width: "100%",
+    maxWidth: 380,
+    backgroundColor: "#FFFFFF",
+    borderRadius: 24,
+    paddingHorizontal: 24,
+    paddingTop: 30,
+    paddingBottom: 22,
+    alignItems: "center",
+    elevation: 12,
+    shadowColor: "#000000",
+    shadowOffset: {
+      width: 0,
+      height: 8,
+    },
+    shadowOpacity: 0.15,
+    shadowRadius: 18,
+  },
+
+  closeButton: {
+    position: "absolute",
+    top: 14,
+    right: 14,
+    width: 34,
+    height: 34,
+    borderRadius: 17,
+    backgroundColor: "#F1F5F9",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+
+  iconContainer: {
+    width: 76,
+    height: 76,
+    borderRadius: 38,
+    alignItems: "center",
+    justifyContent: "center",
+    marginBottom: 20,
+  },
+
+  title: {
+    fontSize: 20,
+    fontWeight: "700",
+    color: "#1E293B",
+    textAlign: "center",
+    marginBottom: 10,
+  },
+
+  message: {
+    fontSize: 14,
+    lineHeight: 22,
+    color: "#64748B",
+    textAlign: "center",
+    marginBottom: 26,
+    paddingHorizontal: 4,
+  },
+
+  button: {
+    width: "100%",
+    minHeight: 48,
+    borderRadius: 12,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 10,
+  },
+
+  buttonPressed: {
+    opacity: 0.8,
+  },
+
+  buttonText: {
+    fontSize: 13,
+    fontWeight: "700",
+    letterSpacing: 0.7,
+    color: "#FFFFFF",
+  },
+
+  footerText: {
+    fontSize: 10,
+    color: "#94A3B8",
+    marginTop: 18,
+    textAlign: "center",
+  },
 });
