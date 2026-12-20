@@ -1127,10 +1127,7 @@ export default function ExecuteAssignmentScreen() {
   if (loading) {
     return (
       <SafeAreaView style={styles.loadingContainer}>
-        <StatusBar
-          barStyle="dark-content"
-          backgroundColor={Colors.background}
-        />
+        <StatusBar barStyle="dark-content" />
 
         <ActivityIndicator size="large" color={Colors.primary} />
         <Text style={styles.loadingText}>Memuat data penugasan...</Text>
@@ -1145,10 +1142,7 @@ export default function ExecuteAssignmentScreen() {
   if (!assignment) {
     return (
       <SafeAreaView style={styles.loadingContainer}>
-        <StatusBar
-          barStyle="dark-content"
-          backgroundColor={Colors.background}
-        />
+        <StatusBar barStyle="dark-content" />
 
         <Ionicons
           name="document-text-outline"
@@ -1180,7 +1174,7 @@ export default function ExecuteAssignmentScreen() {
 
   return (
     <SafeAreaView style={styles.container}>
-      <StatusBar barStyle="dark-content" backgroundColor={Colors.surface} />
+      <StatusBar barStyle="dark-content" />
 
       {/* HEADER */}
       <View style={styles.header}>

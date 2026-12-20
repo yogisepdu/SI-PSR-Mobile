@@ -26,9 +26,6 @@ export const authService = {
     await authStorage.saveToken(result.data.token);
     setAuthToken(result.data.token);
 
-    await authStorage.saveToken(result.data.token);
-    setAuthToken(result.data.token);
-
     return result;
   },
 
